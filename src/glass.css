@@ -329,3 +329,154 @@ dialog select {
     padding: 0 2%;
   }
 }
+.crumb {
+  margin: 0 0 18px;
+}
+.crumb select {
+  max-width: 60%;
+}
+.toolsRow {
+  margin-bottom: 18px;
+}
+.toolsRow input {
+  max-width: 60%;
+  margin: 0;
+}
+.topics,
+.treeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.topic,
+.treeNode {
+  margin: 0;
+  padding: 21px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.topic h3 {
+  margin: 14px 0 5px;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.topicActions {
+  gap: 6px;
+  margin-top: 20px;
+}
+.topicActions button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 13px;
+  gap: 5px;
+  padding: 10px 6px;
+}
+.topicActions svg {
+  width: 16px;
+}
+.topicActions .dark {
+  padding: 10px 6px;
+}
+.mapHeading {
+  margin: 0 auto 32px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  background: #5042ac;
+  color: white;
+  font-weight: 700;
+  padding: 14px 20px;
+  border-radius: 15px;
+  position: relative;
+}
+.mapHeading:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 32px;
+  border-left: 2px solid #8d87ca;
+}
+.treeGrid {
+  position: relative;
+  gap: 28px;
+}
+.treeGrid:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 15px;
+  border-left: 2px solid #8d87ca;
+}
+.treeNode:before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  width: 16px;
+  top: 32px;
+  border-top: 2px solid #8d87ca;
+}
+.treeNode {
+  position: relative;
+  border-top: 4px solid var(--tone);
+}
+.treeNode:nth-child(odd):before {
+  left: 100%;
+}
+.treeNode details {
+  padding: 13px;
+  font-size: 15px;
+}
+.treeNode > b {
+  display: inline-block;
+  background: var(--tone);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+@media (max-width: 1170px) {
+  .topicActions button {
+    flex-direction: column;
+  }
+  .topic {
+    padding: 16px;
+  }
+}
+@media (max-width: 720px) {
+  .topics,
+  .treeGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .treeGrid {
+    padding-left: 18px;
+  }
+  .treeGrid:before {
+    left: 3px;
+  }
+  .treeNode:nth-child(odd):before {
+    left: auto;
+  }
+  .mapHeading {
+    margin: 0 0 20px;
+  }
+  .mapHeading:after {
+    left: 2px;
+    height: 22px;
+  }
+  .toolsRow input {
+    max-width: 55%;
+  }
+  .crumb select {
+    font-size: 13px;
+  }
+  .topicActions button {
+    flex-direction: row;
+  }
+}
+@media (max-width: 420px) {
+  .topicActions button {
+    flex-direction: column;
+  }
+}

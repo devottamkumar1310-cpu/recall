@@ -77,9 +77,31 @@ function accountView() {
 function importGuest() {
   let guest = JSON.parse(localStorage.recallV1 || "null");
   if (!guest) return alert("No local decks found.");
-  let sets = validateBackup({ version: 1, state: guest }).sets.filter(
-    (d) => !state.sets.some((x) => JSON.stringify(x) === JSON.stringify(d)),
-  );
+  let sets = validateBackup({ version: 1, state: guest })
+    .sets.map((d) => {
+      if (!d.builtin) return d;
+      if (
+        !d.run &&
+        !d.history?.length &&
+        !d.date &&
+        !d.pages &&
+        d.cards.length === 8 &&
+        !d.cards.some((c) => c.star || c.level != null) &&
+        JSON.stringify(d.cards) ===
+          JSON.stringify(mlDecks().find((x) => x.name === d.name)?.cards)
+      )
+        return null;
+      return { ...d, builtin: false, subject: "Machine Learning · Guest copy" };
+    })
+    .filter(Boolean)
+    .filter(
+      (d) =>
+        !state.sets.some(
+          (x) =>
+            (x.builtin && d.builtin && x.name === d.name) ||
+            JSON.stringify(x) === JSON.stringify(d),
+        ),
+    );
   if (!sets.length) return alert("No new guest decks found.");
   if (
     !confirm(
@@ -94,7 +116,7 @@ function importGuest() {
     return alert(
       "These decks exceed the cloud limit. Import smaller sets individually.",
     );
-  state = next;
+  state = { ...state, ...next };
   go(state.id);
 }
 async function boot() {
@@ -128,6 +150,15 @@ async function boot() {
       return;
     }
   }
+  if (
+    !state.outlineVersion &&
+    !localStorage.recallV1 &&
+    (!account || account.revision === 0)
+  )
+    state.sets = state.sets.filter(
+      (x) => x.name !== "Machine Learning" || !x.sample,
+    );
+  initTopics();
   render();
 }
 if (typeof window.addEventListener === "function") {

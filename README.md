@@ -19,3 +19,9 @@ Guest decks are stored in the current browser profile. Avoid shared profiles for
 Use Node.js 24. Run npm ci --omit=optional, npm test and npm run build. For guest-only preview, run python -m http.server 8000 --directory dist and open http://localhost:8000. A local static preview has no account backend.
 
 The hosted deployment uses dist/server/index.js with a D1 binding named DB and the schema in drizzle/. Deploy only behind a trusted ChatGPT Sites identity gateway which strips and replaces identity headers and provides sign-in and sign-out routes. Never expose the worker directly with untrusted client identity headers. Configure the hosting manifest with your own project ID and d1 binding. GitHub pushes do not automatically publish to the hosted app.
+
+## Subject revision
+
+Machine Learning includes an original 22-topic revision outline with eight cards per topic. The outline is a study aid, not an official syllabus. Each topic has a separate concept map, test pool, timer, results and review progress. Use the subject overview to find untested topics.
+
+For your own subject, upload one file per topic or prefix each section with # and a space. Alternatively enter matching heading names one per line. Review parsed topics before saving. Missing listed headings are tracked as needing notes. Use Add topics to fill gaps. 

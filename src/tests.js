@@ -290,11 +290,18 @@ function validateBackup(data) {
     data.version !== 1 ||
     !s ||
     !Array.isArray(s.sets) ||
+    (s.gaps !== undefined &&
+      (!Array.isArray(s.gaps) ||
+        !s.gaps.every(
+          (g) =>
+            string(g.name) && Array.isArray(g.topics) && g.topics.every(string),
+        ))) ||
     !num(s.id) ||
     s.id >= s.sets.length ||
     !s.sets.every(
       (d) =>
         string(d.name) &&
+        (d.subject === undefined || string(d.subject)) &&
         string(d.date) &&
         (!d.date || /^\d{4}-\d\d-\d\d$/.test(d.date)) &&
         Array.isArray(d.cards) &&
@@ -330,6 +337,9 @@ async function restore(file) {
         throw Error();
       if (!account) localStorage.recallV1 = JSON.stringify(data);
       state = data;
+      const restoredIndex = state.id;
+      initTopics();
+      state.id = restoredIndex;
       go(state.id);
     }
   } catch {

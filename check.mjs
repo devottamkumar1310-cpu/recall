@@ -8,6 +8,7 @@ const el = {
   classList: { remove() {} },
 };
 const context = {
+  console,
   assert,
   document: { querySelector: () => el, addEventListener() {} },
   window: { scrollTo() {} },
@@ -18,7 +19,7 @@ const context = {
   confirm: () => true,
 };
 vm.runInNewContext(
-  ["tests.js", "account.js", "ai.js", "app.js"]
+  ["tests.js", "account.js", "ai.js", "syllabus.js", "app.js"]
     .map((x) =>
       readFileSync("src/" + x, "utf8").replace(/boot\(\);\s*$/, "render();"),
     )
@@ -51,6 +52,37 @@ await restore({text:async()=>saved})
 assert.equal(deck.history.length,2)
 assert.throws(()=>validateBackup({version:1,state:{sets:[],id:0}}))
 assert.equal(generate([{text:'Mean: Sum divided by count.',ref:'Example'}])[0].a,'Sum divided by count.')
+initTopics();render()
+assert.equal(members().length,22)
+assert.equal(new Set(members().map(d=>d.name)).size,22)
+assert.equal(members().flatMap(d=>d.cards).length,176)
+const maps=new Set()
+for(const d of members()){
+ openTopic(state.sets.indexOf(d),1)
+ maps.add(topicMap())
+ assert.equal(new Set(d.cards.map(c=>c.topic)).size,4)
+ assert.equal(d.cards.length,8)
+ const exam=questions(d.cards,8,true)
+ assert.equal(exam.length,8)
+ for(const x of exam){
+ assert.equal(x.options.length,4)
+ assert(x.options.every(o=>d.cards.some(c=>c.a===o)))
+ assert(d.cards.some(c=>c.q===x.q&&c.a===x.a))
+ }
+ d.run={items:exam,i:0,mc:true,deadline:0}
+ for(const item of exam)item.response=item.a
+ submitTest(false)
+ assert.equal(d.history[0].score,8)
+}
+assert.equal(maps.size,22)
+assert.equal(members().filter(d=>d.history.length===1).length,22)
+initTopics();assert.equal(members().length,22)
+const imported=splitSubject([{ref:'Book',text:Array.from({length:22},(_,i)=>'# Unit '+i+'\\nDefinition: Answer '+i).join('\\n')}],'Course','','')
+assert.equal(imported.sets.length,22)
+const partial=splitSubject([{ref:'Book',text:'Bayes\\nPrior: Class probability'}],'Course','','Bayes\\nTrees')
+assert.equal(partial.missing[0],'Trees')
+assert.equal(partial.sets.length,1)
+console.log('22 topic maps, 176 cards, topic-exclusive mock tests, separate scoring, migration and imports passed')
 })()`,
   context,
 ).then(() =>

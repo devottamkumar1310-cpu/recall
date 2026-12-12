@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Recall • Study workspace</title>
+  <style>
+    @font-face {
+      font-family: DM;
+      src: url(font.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #252622;
+      font:
+        16px DM,
+        Arial;
+      background: #fffefa;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      background: none;
+      cursor: pointer;
+      border: 0;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+    button:hover,
+    select:hover {
+      background: #00000009;
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    svg {
+      width: 19px;
+      height: 19px;
+      flex: none;
+      stroke-width: 1.8;
+    }
+    aside {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 255px;
+      background: #f6f6f1;
+      border-right: 1px solid #e7e7df;
+      padding: 30px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      z-index: 3;
+      overflow: auto;
+    }
+    .row,
+    header,
+    .brand,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .between,
+    header {
+      justify-content: space-between;
+    }
+    .brand {
+      font-size: 27px;
+      letter-spacing: -1.4px;
+      font-weight: 800;
+      padding: 0 12px;
+      margin-bottom: 38px;
+    }
+    .brand svg {
+      width: 36px;
+      height: 36px;
+    }
+    aside button {
+      width: 100%;
+      justify-content: start;
+      text-align: left;
+      padding: 12px;
+      gap: 11px;
+      margin: 2px 0;
+      overflow-wrap: anywhere;
+    }
+    .active {
+      background: #e9e9e1;
+      font-weight: 700;
+    }
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 750;
+      letter-spacing: 1.5px;
+      color: #76776e;
+      margin: 34px 12px 12px;
+    }
+    .tile,
+    .avatar {
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      width: 31px;
+      height: 31px;
+      flex: none;
+    }
+    .tile svg {
+      width: 17px;
+      height: 17px;
+    }
+    .avatar {
+      border-radius: 50%;
+      background: #ffdbb6;
+      width: 37px;
+      height: 37px;
+      font-weight: 700;
+    }
+    .person {
+      margin-top: auto;
+      border-top: 1px solid #dedfd7;
+      padding: 20px 8px 0;
+      font-size: 14px;
+    }
+    small,
+    .muted {
+      color: #6c6d64;
+      font-size: 14px;
+    }
+    small {
+      font-size: 13px;
+    }
+    main {
+      margin-left: 255px;
+    }
+    header {
+      height: 83px;
+      padding: 0 4%;
+      border-bottom: 1px solid #edede7;
+      font-size: 14px;
+    }
+    section {
+      width: min(88%, 900px);
+      margin: 42px auto;
+    }
+    .dark {
+      background: #272824;
+      color: white;
+    }
+    .dark:hover {
+      background: #44453e;
+    }
+    .orange {
+      background: #ff693c;
+      color: #201d16;
+    }
+    .orange:hover {
+      background: #ff8059;
+    }
+    h1 {
+      font-size: clamp(28px, 3vw, 40px);
+      letter-spacing: -1.6px;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      letter-spacing: -0.7px;
+    }
+    .date {
+      color: #884522;
+      background: #fff0e5;
+      white-space: nowrap;
+      border-radius: 30px;
+    }
+    nav {
+      border-bottom: 1px solid #e6e6df;
+      margin: 22px 0 32px;
+      gap: 28px;
+    }
+    nav button {
+      padding: 14px 2px;
+      border-radius: 0;
+      color: #686960;
+      border-bottom: 3px solid transparent;
+      font-size: 15px;
+    }
+    nav .on {
+      color: #282924;
+      border-color: #ff6b3b;
+    }
+    nav .on svg {
+      color: #ed5721;
+    }
+    .outline,
+    select,
+    input,
+    textarea {
+      border: 1px solid #dfdfd7;
+      background: white;
+    }
+    select {
+      appearance: none;
+      padding: 8px 32px 8px 12px;
+      background: white
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='black'/%3E%3C/svg%3E")
+        no-repeat right 10px center;
+    }
+    select:hover {
+      background-color: #fafafa;
+    }
+    .progress {
+      height: 6px;
+      background: #edede6;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 13px 0 22px;
+    }
+    .progress div {
+      background: #ff7146;
+      height: 100%;
+      border-radius: 8px;
+    }
+    .card {
+      position: relative;
+      background: #fff1be;
+      border: 1px solid #ecd994;
+      border-radius: 23px;
+      min-height: clamp(340px, 45vh, 480px);
+      box-shadow:
+        0 5px 0 -1px #fffefa,
+        0 6px 0 #deded3,
+        0 11px 0 -2px #fffefa,
+        0 12px 0 -1px #e5e4da;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 9% 105px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .art {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+    .tools {
+      position: absolute;
+      top: 19px;
+      left: 23px;
+      right: 18px;
+    }
+    .tag {
+      background: #ffffff85;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 6px 12px;
+      border-radius: 18px;
+      max-width: 65%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .q {
+      font: 500 clamp(26px, 3vw, 40px)/1.22 Georgia;
+      letter-spacing: -0.7px;
+      text-align: center;
+      max-width: 630px;
+      overflow-wrap: anywhere;
+      z-index: 1;
+    }
+    .answer {
+      background: #e5f1e5;
+      border-color: #c5dcc7;
+    }
+    .answer .q {
+      font: 500 22px/1.45 DM;
+      letter-spacing: 0;
+    }
+    .flip {
+      position: absolute;
+      bottom: 18%;
+      z-index: 1;
+      background: #fff9df;
+      border: 1px solid #ddcd96;
+      border-radius: 24px;
+      padding: 10px 20px;
+    }
+    .flip:hover {
+      background: white;
+    }
+    .center {
+      justify-content: center;
+    }
+    .controls {
+      margin: 38px 0 22px;
+    }
+    .round {
+      border-radius: 50%;
+      padding: 12px;
+    }
+    .icon {
+      padding: 8px;
+    }
+    .saved svg {
+      fill: #ff7846;
+    }
+    .box,
+    details {
+      border: 1px solid #e1e2da;
+      border-radius: 15px;
+      padding: 18px;
+      margin: 12px 0;
+      background: white;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    p {
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    dialog {
+      border: 0;
+      border-radius: 20px;
+      width: min(94%, 550px);
+      padding: 25px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #20221e65;
+    }
+    dialog h2 {
+      margin: 0;
+    }
+    input,
+    textarea {
+      padding: 12px;
+      width: 100%;
+      margin: 8px 0 15px;
+      border-radius: 10px;
+    }
+    label {
+      font-size: 14px;
+      font-weight: 650;
+      display: block;
+      margin-top: 16px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    .branch {
+      border-left: 2px solid #d5d6ca;
+      padding: 10px 0 10px 25px;
+      margin-left: 20px;
+    }
+    .branch > strong,
+    .root {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #ffe8aa;
+      position: relative;
+      overflow-wrap: anywhere;
+    }
+    .branch > strong:before,
+    .branch details:before {
+      content: "";
+      position: absolute;
+      left: -27px;
+      width: 26px;
+      height: 2px;
+      background: #d5d6ca;
+      top: 23px;
+    }
+    .branch details {
+      position: relative;
+      margin: 8px 0 0 24px;
+      padding: 12px 16px;
+    }
+    .leaves {
+      border-left: 2px solid #d5d6ca;
+      padding-top: 4px;
+      margin-left: 18px;
+    }
+    .root {
+      background: #292a25;
+      color: white;
+    }
+    .mobile {
+      display: none;
+    }
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 32vw;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    @media (max-width: 850px) {
+      aside {
+        display: none;
+      }
+      aside.open {
+        display: flex;
+        box-shadow: 0 0 0 100vw #0004;
+      }
+      main {
+        margin: 0;
+      }
+      .mobile {
+        display: inline-flex;
+      }
+      .desktop {
+        display: none;
+      }
+      header {
+        height: 68px;
+      }
+      section {
+        width: 92%;
+        margin: 26px auto;
+      }
+      nav {
+        gap: 16px;
+        margin: 14px 0 20px;
+      }
+      nav button {
+        font-size: 14px;
+        gap: 5px;
+      }
+      .row {
+        gap: 7px;
+      }
+      .date {
+        padding: 8px;
+        font-size: 13px;
+      }
+      .tools {
+        left: 14px;
+        right: 10px;
+      }
+      .card {
+        padding: 80px 6% 106px;
+      }
+      .flip {
+        bottom: 13%;
+      }
+      .controls button {
+        padding: 10px;
+      }
+      .branch {
+        margin-left: 8px;
+        padding-left: 16px;
+      }
+      .branch > strong:before {
+        width: 17px;
+        left: -17px;
+      }
+      .leaves {
+        margin-left: 5px;
+      }
+    }</style
+  ><link rel="stylesheet" href="glass.css" />
+  <script src="lucide.min.js"></script>
+  <script src="zip.js"></script>
+  <aside></aside>
+  <main></main>
+  <dialog></dialog>
+  <script src="tests.js"></script>
+  <script src="app.js"></script>
+</html>

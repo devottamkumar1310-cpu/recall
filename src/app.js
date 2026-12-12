@@ -34,7 +34,7 @@ const demo = (name, rows) => ({
     return { topic, q, a, source: a, ref: "Sample notes" };
   }),
 });
-let state = JSON.parse(localStorage.recallV1 || "null") || {
+let state = {
     id: 0,
     sets: [
       demo(
@@ -61,7 +61,7 @@ let state = JSON.parse(localStorage.recallV1 || "null") || {
   dlg = $("dialog");
 function save() {
   try {
-    localStorage.recallV1 = JSON.stringify(state);
+    persist();
   } catch {
     alert("Browser storage full. Changes are temporary. Try a smaller file.");
   }
@@ -93,9 +93,9 @@ function render() {
   if (card && !filter) deck.pos = cards.indexOf(card);
   save();
   $("aside").innerHTML =
-    `<div class="brand"><svg viewBox="0 0 40 40" fill="#ff693b"><rect x="3" y="8" height="27" width="21" rx="5" transform="rotate(-17 13 21)"/><rect x="14" y="4" height="30" width="23" rx="5" transform="rotate(10 25 19)" stroke="#f6f6f1" stroke-width="2.5"/><path d="M27 10l1.6 5 4.4 2-5 1.5-2.5 5-1-5-4.5-2 5-1.5Z" fill="white"/></svg>Recall</div>${btn("Study sets", "allSets()", "layers")}${btn("Bookmarks", "bookmarks()", "bookmark")}${btn("Exam planner", "plan()", "calendar-days")}${btn("Backups", "backup()", "cloud-download")}<div class="label">My sets</div>${state.sets.map((d, i) => btn(`<span class="tile" style="background:${colors[i % 4]}">${ic(symbols[i % 4])}</span>${esc(d.name)}`, "selectDeck(" + i + ")", "", i === state.id ? "active" : "")).join("")}${btn("New study set", "upload()", "plus", "muted")}<br><div class="row person"><span class="avatar">R</span><div><b>My workspace</b><br><small>Saved on this device</small></div></div>`;
+    `<div class="brand"><svg viewBox="0 0 40 40" fill="#ff693b"><rect x="3" y="8" height="27" width="21" rx="5" transform="rotate(-17 13 21)"/><rect x="14" y="4" height="30" width="23" rx="5" transform="rotate(10 25 19)" stroke="#f6f6f1" stroke-width="2.5"/><path d="M27 10l1.6 5 4.4 2-5 1.5-2.5 5-1-5-4.5-2 5-1.5Z" fill="white"/></svg>Recall</div>${btn("Study sets", "allSets()", "layers")}${btn("Bookmarks", "bookmarks()", "bookmark")}${btn("Exam planner", "plan()", "calendar-days")}${btn("Backups", "backup()", "cloud-download")}<div class="label">My sets</div>${state.sets.map((d, i) => btn(`<span class="tile" style="background:${colors[i % 4]}">${ic(symbols[i % 4])}</span>${esc(d.name)}`, "selectDeck(" + i + ")", "", i === state.id ? "active" : "")).join("")}${btn("New study set", "upload()", "plus", "muted")}<br><button class="row person" onclick="accountView()"><span class="avatar">${ic(account ? "cloud" : "user-round")}</span><span><b>${account ? "My account" : "Sign in to sync"}</b><br><small id=syncLabel>${esc(syncLabel)}</small></span></button>`;
   $("main").innerHTML =
-    `<header><div class="row">${icon("menu", "$('aside').classList.add('open')", "Menu", "mobile")}<span class="desktop muted">Study sets　 / </span><b class="truncate">${esc(deck.name)}</b></div>${btn("Upload notes", "upload()", "upload", "dark")}</header><section><div class="row between wrap"><h1>${esc(deck.name)}</h1><div class="row">${btn(days === null ? "Set exam date" : days < 0 ? "Exam passed" : days === 0 ? "Exam today" : days + " day" + (days === 1 ? "" : "s") + " to exam", "plan()", "calendar-days", "date")}${icon("ellipsis", "settings()", "Set options")}</div></div><nav>${["Flashcards", "Mind map", "Mock test", "Notes"].map((t, i) => btn(t, "mode=" + i + ";render()", ["layers", "workflow", "clipboard-check", "notebook-text"][i], mode === i ? "on" : "")).join("")}</nav>${mode === 0 ? study() : mode === 1 ? mapView() : mode === 2 ? tests() : notes()}</section>`;
+    `<header><div class="row">${icon("menu", "$('aside').classList.add('open')", "Menu", "mobile")}<span class="desktop muted">Study sets　 / </span><b class="truncate">${esc(deck.name)}</b></div><div class=row>${btn("AI questions", "aiView()", "sparkles", "outline")}${btn("Upload notes", "upload()", "upload", "dark")}</div></header><section><div class="row between wrap"><h1>${esc(deck.name)}</h1><div class="row">${btn(days === null ? "Set exam date" : days < 0 ? "Exam passed" : days === 0 ? "Exam today" : days + " day" + (days === 1 ? "" : "s") + " to exam", "plan()", "calendar-days", "date")}${icon("ellipsis", "settings()", "Set options")}</div></div><nav>${["Flashcards", "Mind map", "Mock test", "Notes"].map((t, i) => btn(t, "mode=" + i + ";render()", ["layers", "workflow", "clipboard-check", "notebook-text"][i], mode === i ? "on" : "")).join("")}</nav>${mode === 0 ? study() : mode === 1 ? mapView() : mode === 2 ? tests() : notes()}</section>`;
   lucide.createIcons();
 }
 const art = `<svg class="art" viewBox="0 0 900 170" fill="none" stroke="#454683" stroke-width="1.35" stroke-linejoin="round"><circle cx="775" cy="104" r="45" fill="#ff9352" stroke="none"/><path d="M0 95Q24 86 48 102T115 121Q176 116 214 146L297 170H0M525 170L608 131L627 135L685 94L744 123L812 78L840 100L900 65V170" fill="#c5c8ff"/><path d="M600 170L671 130L699 137L763 90L786 110L836 48L900 107V170Z" fill="#abaaed"/><path d="M836 48L820 93L827 88L803 132L865 84L900 107L836 48M763 90L751 121L758 116L732 148L786 110Z" fill="#f7f6ff"/><path d="M836 48V10M836 11Q849 6 866 15L857 21L865 29Q847 21 836 26Z" fill="#ff6738"/><path d="M0 113Q81 103 160 149Q259 133 356 170H0M650 170Q746 143 822 148Q871 121 900 126V170" fill="#b4bbf4"/><path d="M90 118Q142 75 186 126T347 158M510 163Q600 160 658 126T757 75T832 48" stroke-dasharray="5 6"/><path d="M50 80q7 -3 11 4q1 -8 9 -9M79 65q6 -3 10 3q1 -6 7 -7M680 69q6 -2 10 4q2 -7 9 -7"/><g fill="#484c84">${[12, 31, 48, 106, 875, 890, 857].map((x, i) => `<path transform="translate(${x},${137 + (i % 3) * 7}) scale(${1 - (i % 3) * 0.18})" d="M0 10V-34L-6 -21H-3L-10 -10H-5L-13 2H13L5 -10H10L3 -21H6L0 -34"/>`).join("")}</g></svg>`;
@@ -323,7 +323,7 @@ function removeCard() {
 function upload() {
   modal(
     "Upload notes",
-    `<form id=import><p>Make a new study set. Notes and progress stay in this browser.</p><label>Choose files<input type=file multiple id=file accept=".pdf,.pptx,.docx,.txt,.md"></label><small>Text PDFs, PPTX, DOCX, TXT or Markdown. Scans need OCR first.</small><label>Or paste notes<textarea id=paste placeholder="Precision: The fraction of positive predictions that are correct."></textarea></label><label>Study set name<input id=title placeholder="e.g. Probability" maxlength=70></label><label>Exam date (optional)<input id=exam type=date></label><p id=status role=status></p><button id=make class=dark>Create study set</button></form>`,
+    `<form id=import><p>Make a new study set. ${account ? "Notes and progress sync to your private account." : "Notes and progress stay in this browser."}</p><label>Choose files<input type=file multiple id=file accept=".pdf,.pptx,.docx,.txt,.md"></label><small>Text PDFs, PPTX, DOCX, TXT or Markdown. Scans need OCR first.</small><label>Or paste notes<textarea id=paste placeholder="Precision: The fraction of positive predictions that are correct."></textarea></label><label>Study set name<input id=title placeholder="e.g. Probability" maxlength=70></label><label>Exam date (optional)<input id=exam type=date></label><p id=status role=status></p><button id=make class=dark>Create study set</button></form>`,
   );
   $("#file").onchange = () => {
     if (!$("#title").value)
@@ -546,4 +546,4 @@ document.addEventListener(
   },
   true,
 );
-render();
+boot();

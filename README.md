@@ -1,21 +1,21 @@
 # Recall
 
-A browser-based study app for the last week before exams. Import text-based PDFs, PPTX, DOCX, Markdown or TXT, or paste notes. Practice with editable flashcards, a topic tree, and mock tests. 
+[Open the public study app](https://recall-study-dev27.neatstarling4.chatgpt.site)
 
-## Run locally
+Import text PDFs, PPTX, DOCX, Markdown, TXT or pasted notes. Practice with flashcards, topic trees, timed MCQs and self-marked written tests. Check source passages, retry misses and review the most recent five detailed attempts in each deck.
 
-Use Node.js 22+ and Python 3. From the repository root, run:
+## AI questions
 
-```sh
-npm ci --omit=optional
-npm run build
-python -m http.server 8000 --directory dist
-```
+Open a deck and select **AI questions**. Pick a passage and a focus, then review the drafts before adding them. Accepted cards join the regular mock test pool. The original upload parser uses rules. Scans require OCR. Check AI answers, distractors and formulas against the source.
 
-Open http://localhost:8000. Deploy the generated dist directory as static files over HTTPS. Serve .mjs as JavaScript. No API keys are needed.
+Generation runs locally using the browser LanguageModel API when available or WebLLM with Qwen3 0.6B on WebGPU. First use can require a large model download from external hosts and about 2 GB of GPU memory for WebLLM. No API key is required. Unsupported devices fall back to locally extracted fill-in-the-blank practice.
 
-## Data and limitations
+## Accounts and data
 
-Study data is stored per browser profile and origin. Export a JSON backup before switching devices or clearing browser data. Backups include the text of your notes. Keep them private and out of Git. Anyone using the same browser profile can access your decks.
+Guest decks are stored in the current browser profile. Avoid shared profiles for private notes. Sign in with ChatGPT to use a separate cloud workspace. Use My account → Import guest decks to copy local sets. Save changes on one device before opening or refreshing another. If a revision conflict occurs, export a backup before reloading. The cloud limit is 1.9 MB per workspace. Backups contain private notes and should stay out of Git.
 
-Question generation uses rules. Check extracted formulas and answers against your notes. Image-only scans need OCR first. Multiple-choice distractors come from other cards in your set and may be ambiguous. Use self-marking for open-ended answers.
+## Development
+
+Use Node.js 24. Run npm ci --omit=optional, npm test and npm run build. For guest-only preview, run python -m http.server 8000 --directory dist and open http://localhost:8000. A local static preview has no account backend.
+
+The hosted deployment uses dist/server/index.js with a D1 binding named DB and the schema in drizzle/. Deploy only behind a trusted ChatGPT Sites identity gateway which strips and replaces identity headers and provides sign-in and sign-out routes. Never expose the worker directly with untrusted client identity headers. Configure the hosting manifest with your own project ID and d1 binding. GitHub pushes do not automatically publish to the hosted app.

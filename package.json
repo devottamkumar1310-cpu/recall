@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
+    "@mlc-ai/web-llm": "^0.2.89",
     "fflate": "^0.8.4",
     "lucide": "^1.91.0",
     "pdfjs-dist": "^4.10.38",
@@ -9,6 +10,6 @@
   "name": "recall",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node check.mjs"
+    "test": "node check.mjs && node cloud-check.mjs"
   }
 }

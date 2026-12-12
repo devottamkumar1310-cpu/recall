@@ -249,7 +249,7 @@ function review(i) {
 function backup() {
   modal(
     "Study backups",
-    `<p>Your notes, progress and tests are saved in this browser. Keep a private copy before switching devices or clearing site data.</p>${btn("Download backup", "downloadBackup()", "download", "dark")}<label>Restore from a Recall backup<input type=file accept=".json" onchange="restore(this.files[0])"></label><small>Restoring replaces all current study sets on this device.</small><p id=notice role=status></p>`,
+    `<p>Back up your current workspace, including notes and tests. Keep a private copy before switching devices or clearing site data.</p>${btn("Download backup", "downloadBackup()", "download", "dark")}<label>Restore from a Recall backup<input type=file accept=".json" onchange="restore(this.files[0])"></label><small>Restoring replaces all current study sets in this workspace.</small><p id=notice role=status></p>`,
   );
 }
 function downloadBackup() {
@@ -326,7 +326,9 @@ async function restore(file) {
           " backed-up sets?",
       )
     ) {
-      localStorage.recallV1 = JSON.stringify(data);
+      if (account && new Blob([JSON.stringify(data)]).size > 1899800)
+        throw Error();
+      if (!account) localStorage.recallV1 = JSON.stringify(data);
       state = data;
       go(state.id);
     }

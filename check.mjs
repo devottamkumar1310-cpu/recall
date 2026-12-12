@@ -18,11 +18,15 @@ const context = {
   confirm: () => true,
 };
 vm.runInNewContext(
-  ["tests.js", "app.js"]
-    .map((x) => readFileSync("src/" + x, "utf8"))
+  ["tests.js", "account.js", "ai.js", "app.js"]
+    .map((x) =>
+      readFileSync("src/" + x, "utf8").replace(/boot\(\);\s*$/, "render();"),
+    )
     .join("\n;") +
     `
 ;(async()=>{
+const page={ref:"sample",text:"A short sample"};assert.equal(parseAI(JSON.stringify({cards:[{question:"What is a test?",answer:"A check."},{question:"What is a test?",answer:"duplicate"}]}),page).length,1)
+assert.equal(blanks({ref:"demo",text:"Classification predicts a category. Regression predicts a number."}).length,2)
 const items=questions(deck.cards,5,true)
 assert.equal(items.length,5)
 for(let x of items){assert(x.options.includes(x.a));assert.equal(new Set(x.options).size,4)}

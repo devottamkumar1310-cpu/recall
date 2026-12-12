@@ -480,3 +480,57 @@ dialog select {
     flex-direction: column;
   }
 }
+.welcome {
+  margin: 22px 0;
+  padding: clamp(24px, 5vw, 54px);
+  background: linear-gradient(120deg, #ffffffe0, #ffffff55);
+}
+.welcome h2 {
+  margin: 20px 0 8px;
+  font-size: clamp(24px, 3vw, 36px);
+}
+.welcome p {
+  max-width: 570px;
+  margin-bottom: 24px;
+}
+.welcome .tile {
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: #dcd7ff;
+  color: #4739ac;
+}
+.welcome .tile svg {
+  width: 29px;
+  height: 29px;
+}
+#treeText {
+  min-height: 32vh;
+  font: 15px/1.6 monospace;
+}
+.chips {
+  gap: 5px;
+  margin-top: 12px;
+}
+.chips button {
+  padding: 5px 9px;
+  background: #fff9;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.branchPicker {
+  margin-bottom: 18px;
+}
+.branchPicker label {
+  margin: 0;
+}
+.branchPicker select {
+  max-width: 60%;
+}
+.q {
+  white-space: pre-line;
+}
+[hidden] {
+  display: none !important;
+}

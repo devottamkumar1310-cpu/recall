@@ -46,48 +46,78 @@ function questions(cards, count, mc) {
     });
 }
 function tests() {
-  let n = unique(deck.cards, "q").length,
-    can = unique(unique(deck.cards, "q"), "a").length >= 2,
+  let initial = deck.paper ? scoped().filter((c) => !c.variant) : scoped(),
+    n = deck.paper ? initial.length : unique(initial, "q").length,
+    can = unique(initial, "a").length >= 2,
     history = deck.history || [],
     run = deck.run;
   return (
-    (run
+    paperControls() +
+    ((run
       ? `<div class="panel"><h2>Test in progress</h2><p>${run.items.filter((x) => x.response.trim()).length} of ${run.items.length} answered</p>${btn(run.submitted ? "Finish marking" : run.deadline && run.deadline <= Date.now() ? "Time expired · Review" : "Resume test", "showTest()", "play", "dark")} ${btn("Discard", "discard()", "trash-2")}</div>`
       : `
-<div class="panel"><div class="row between wrap"><h2>Build a mock test</h2><span class="tag">${n} available questions</span></div><p class="muted">Practice a random selection from this study set. Review your answers and the original notes after submission.</p>
+<div class="panel"><div class="row between wrap"><h2>Build a mock test</h2><span class="tag" id=available>${n} available questions</span></div><p class="muted">Practice a random selection from this study set. Review your answers and the original notes after submission.</p>
 <form onsubmit="event.preventDefault();startTest()"><div class="grid">
-<label>Question type<select id=kind onchange="hint()"><option value=mc ${can ? "" : "disabled"}>Multiple choice</option><option value=written ${can ? "" : "selected"}>Written recall</option></select></label>
-<label>Questions<input id=count type=number required min=1 max=${n} value=${Math.min(10, n)}></label>
+<label>Question type<select id=kind onchange="hint()">${deck.paper ? "<option value=original selected>As uploaded</option>" : ""}${deck.paper ? "" : "<option value=mc " + (can ? "" : "disabled") + ">Multiple choice</option>"}<option value=written ${can || deck.paper ? "" : "selected"}>Written recall</option></select></label>
+<label>Questions<input id=count type=number required min=1 max=${n} value=${deck.paper ? n : Math.min(10, n)}></label>
 <label>Time limit<select id=minutes><option value=0>Untimed</option>${[5, 10, 15, 30, 60, 90].map((x) => "<option " + (x === 10 ? "selected" : "") + ' value="' + x + '">' + x + " minutes</option>").join("")}</select></label>
-<label>Question pool<select id=pool onchange="poolChange()"><option value=all>All cards</option><option value=star>Bookmarks</option><option value=miss>Missed cards</option></select></label></div>
-<p class="muted" id=hint>${can ? "Options come from other cards. Choose the closest match." : "Write your answers and mark them against the notes. Multiple choice needs two distinct answers."}</p><button class=dark id=start>Start mock test</button></form></div>`) +
-    `<div class="panel"><h2>Test history</h2><small>Detailed answers are kept for the five most recent attempts.</small>${history.length ? history.map((r, i) => `<div class="row between history wrap"><div><b>${r.score}/${r.total} · ${Math.round((100 * r.score) / r.total)}%</b><br><small>${new Date(r.time).toLocaleString()} · ${r.mc ? "Multiple choice" : "Written recall"}</small></div>${r.items ? btn("Review", "review(" + i + ")", "book-open", "outline") : "<small>Score saved</small>"}</div>`).join("") : '<p class="muted">Your scores will appear here after your first test.</p>'}</div>`
+<label>Question pool<select id=pool onchange="poolChange()">${deck.paper ? "<option value=paper>Original paper</option><option value=related>Matched practice from notes</option><option value=variants>Approved AI drafts</option>" : deck.subject && bankForTopic().length && !scope ? "<option value=all>All cards</option><option value=linked>Assignment & quiz questions</option>" : "<option value=all>All cards</option>"}<option value=star>Bookmarks</option><option value=miss>Missed cards</option></select></label></div>
+<p class="muted" id=hint>${deck.paper ? "Original choices are preserved. Mark written or unkeyed answers yourself." : can ? "Options come from other cards. Choose the closest match." : "Write your answers and mark them against the notes. Multiple choice needs two distinct answers."}</p><button class=dark id=start>Start mock test</button></form></div>`) +
+      `<div class="panel"><h2>Test history</h2><small>Detailed answers are kept for the five most recent attempts.</small>${history.length ? history.map((r, i) => `<div class="row between history wrap"><div><b>${r.score}/${r.total} · ${Math.round((100 * r.score) / r.total)}%</b><br><small>${new Date(r.time).toLocaleString()} · ${r.original ? "Original paper" : r.mc ? "Multiple choice" : "Written recall"}</small></div>${r.items ? btn("Review", "review(" + i + ")", "book-open", "outline") : "<small>Score saved</small>"}</div>`).join("") : '<p class="muted">Your scores will appear here after your first test.</p>'}</div>`)
   );
 }
 function poolCards() {
-  return deck.cards.filter(
-    (c) =>
-      $("#pool").value === "all" ||
-      ($("#pool").value === "star" ? c.star : c.level === 0),
+  const k = $("#pool").value,
+    cards = scoped();
+  if (k === "linked") return bankForTopic();
+  if (k === "related")
+    return relatedQuestions(
+      cards.filter((c) => !c.variant),
+      members(),
+    );
+  if (k === "paper") return cards.filter((c) => !c.variant);
+  if (k === "variants") return cards.filter((c) => c.variant);
+  return cards.filter(
+    (c) => k === "all" || (k === "star" ? c.star : c.level === 0),
   );
 }
 function hint() {
   $("#hint").textContent =
-    $("#kind").value === "mc"
-      ? "Options come from other cards. Choose the closest match."
-      : "Write your answers and mark them against the notes after submission.";
+    $("#kind").value === "original"
+      ? "Original choices are preserved. Self-mark written answers and missing keys."
+      : $("#kind").value === "mc"
+        ? "Choices are drawn from this question pool."
+        : "Compare your written response with the reference answer.";
 }
 function poolChange() {
-  let pool = unique(poolCards(), "q"),
-    can = unique(pool, "a").length >= 2;
-  $("#count").max = pool.length;
-  $("#count").value = Math.min(pool.length, Math.max(1, +$("#count").value));
-  $("#kind").options[0].disabled = !can;
-  if (!can) $("#kind").value = "written";
-  $("#start").disabled = !pool.length;
+  let pool = poolCards(),
+    n = pool.some((c) => Array.isArray(c.options))
+      ? pool.length
+      : unique(pool, "q").length,
+    can = unique(pool, "a").length >= 2 && !pool.some((x) => x.unkeyed);
+  let exact = pool.some((c) => Array.isArray(c.options));
+  $("#kind").innerHTML = exact
+    ? "<option value=original>As uploaded</option><option value=written>Written recall</option>"
+    : (can ? "<option value=mc>Multiple choice</option>" : "") +
+      "<option value=written>Written recall</option>";
+  $("#available").textContent = n + " available questions";
+  $("#count").max = n;
+  $("#count").value = exact ? n : Math.min(10, n);
+  $("#start").disabled = !n;
   hint();
-  if (!pool.length)
-    $("#hint").textContent = "No matching cards. Choose another pool.";
+  if (!n)
+    $("#hint").textContent =
+      "No matching questions yet. Add notes, review topic matches or choose another pool.";
+}
+function paperItems(pool, count, original) {
+  return pool
+    .slice(0, count)
+    .map((c) => ({
+      ...c,
+      options: original ? [...(c.options || [])] : [],
+      response: "",
+      correct: undefined,
+    }));
 }
 function startTest(redo) {
   let mc = redo ? redo.mc : $("#kind").value === "mc",
@@ -95,13 +125,26 @@ function startTest(redo) {
   let items = redo
     ? mix(redo.items.filter((x) => !x.correct)).map((x) => ({
         ...x,
-        options: mix(x.options),
+        options: redo.original ? x.options : mix(x.options),
         response: "",
         correct: undefined,
       }))
-    : questions(poolCards(), +$("#count").value, mc);
+    : $("#kind").value === "original" ||
+        poolCards().some((c) => Array.isArray(c.options))
+      ? paperItems(
+          poolCards(),
+          +$("#count").value,
+          $("#kind").value === "original",
+        )
+      : questions(poolCards(), +$("#count").value, mc);
   if (!items.length) return;
-  deck.run = { mc, items, i: 0, deadline: min ? Date.now() + 60000 * min : 0 };
+  deck.run = {
+    mc,
+    original: redo ? redo.original : $("#kind").value === "original",
+    items,
+    i: 0,
+    deadline: min ? Date.now() + 60000 * min : 0,
+  };
   save();
   render();
   showTest();
@@ -147,7 +190,7 @@ function showTest() {
   testDialog(
     "Mock test",
     `<div class="row between"><p>Question ${r.i + 1} of ${r.items.length}</p><span class=clock id=clock>${r.deadline ? "" : "Untimed"}</span></div><div class=progress><div style="width:${(100 * (r.i + 1)) / r.items.length}%"></div></div><small>${esc(x.topic)}</small><h3>${esc(x.q)}</h3>
-${r.mc ? x.options.map((o, i) => btn("<b>" + String.fromCharCode(65 + i) + "</b> " + esc(o), "choose(" + i + ")", "", "option " + (x.response === o ? "chosen" : ""), 'aria-pressed="' + (x.response === o) + '"')).join("") : `<textarea aria-label="Your answer" maxlength=2500 oninput="writeResponse(this.value)" placeholder="Write your answer here…">${esc(x.response)}</textarea>`}
+${x.options.length ? x.options.map((o, i) => btn("<b>" + String.fromCharCode(65 + i) + "</b> " + esc(o), "choose(" + i + ")", "", "option " + (x.response === o ? "chosen" : ""), 'aria-pressed="' + (x.response === o) + '"')).join("") : `<textarea aria-label="Your answer" maxlength=2500 oninput="writeResponse(this.value)" placeholder="Write your answer here…">${esc(x.response)}</textarea>`}
 <div class="row wrap navigator">${r.items.map((q, i) => btn(i + 1, "testGo(" + i + ")", "", (q.response.trim() ? "filled " : "") + (i === r.i ? "current" : ""))).join("")}</div>
 <div class="row between"><div class=row>${btn("Previous", "testGo(" + (r.i - 1) + ")", "", "outline", r.i ? "" : "disabled")}${r.i < r.items.length - 1 ? btn("Next", "testGo(" + (r.i + 1) + ")", "", "outline") : ""}</div>${btn("Submit test", "submitTest(false)", "", "dark")}</div><p class=muted>Closing saves your answers. A running timer continues while closed.</p>`,
   );
@@ -194,7 +237,7 @@ function submitTest(expired) {
   r.expired = expired;
   for (let x of r.items) {
     if (!x.response.trim()) x.correct = false;
-    else if (r.mc) x.correct = x.response === x.a;
+    else if (x.options.length && !x.unkeyed) x.correct = x.response === x.a;
   }
   save();
   marking();
@@ -214,7 +257,13 @@ function marking() {
         btn("Correct", "markTest(" + i + ",true)", "", "dark"),
     );
   for (let x of r.items) {
-    let c = deck.cards.find((c) => c.q === x.q && c.a === x.a);
+    let c = (
+      deck.subject ? members().flatMap((d) => d.cards) : deck.cards
+    ).find((c) => c.q === x.q && c.a === x.a);
+    if (c && x.correct) {
+      c.level = 2;
+      c.due = day(3);
+    }
     if (c && !x.correct) {
       c.level = 0;
       c.due = day();
@@ -266,7 +315,9 @@ function downloadBackup() {
 function validateBackup(data) {
   const string = (x) => typeof x === "string",
     validCard = (x) =>
-      x && ["q", "a", "topic", "source", "ref"].every((k) => string(x[k])),
+      x &&
+      (!x.options || (Array.isArray(x.options) && x.options.every(string))) &&
+      ["q", "a", "topic", "source", "ref"].every((k) => string(x[k])),
     num = (x) => Number.isSafeInteger(x) && x >= 0;
   function validTest(r) {
     return (

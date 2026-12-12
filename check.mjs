@@ -19,7 +19,15 @@ const context = {
   confirm: () => true,
 };
 vm.runInNewContext(
-  ["tests.js", "account.js", "ai.js", "syllabus.js", "app.js"]
+  [
+    "tests.js",
+    "account.js",
+    "ai.js",
+    "outline.js",
+    "papers.js",
+    "syllabus.js",
+    "app.js",
+  ]
     .map((x) =>
       readFileSync("src/" + x, "utf8").replace(/boot\(\);\s*$/, "render();"),
     )
@@ -53,36 +61,31 @@ assert.equal(deck.history.length,2)
 assert.throws(()=>validateBackup({version:1,state:{sets:[],id:0}}))
 assert.equal(generate([{text:'Mean: Sum divided by count.',ref:'Example'}])[0].a,'Sum divided by count.')
 initTopics();render()
-assert.equal(members().length,22)
-assert.equal(new Set(members().map(d=>d.name)).size,22)
-assert.equal(members().flatMap(d=>d.cards).length,176)
-const maps=new Set()
-for(const d of members()){
- openTopic(state.sets.indexOf(d),1)
- maps.add(topicMap())
- assert.equal(new Set(d.cards.map(c=>c.topic)).size,4)
- assert.equal(d.cards.length,8)
- const exam=questions(d.cards,8,true)
- assert.equal(exam.length,8)
- for(const x of exam){
- assert.equal(x.options.length,4)
- assert(x.options.every(o=>d.cards.some(c=>c.a===o)))
- assert(d.cards.some(c=>c.q===x.q&&c.a===x.a))
- }
- d.run={items:exam,i:0,mc:true,deadline:0}
- for(const item of exam)item.response=item.a
- submitTest(false)
- assert.equal(d.history[0].score,8)
+assert.equal(subjects().length,0)
+for(const n of [1,3,17,29]){
+ const text=Array.from({length:n},(_,i)=>'# Chapter name '+i+'\\n## Theory\\nTerm: Concept '+i+'\\n## Applications\\nExample: Problem '+i).join('\\n')
+ const course=splitSubject([{ref:'Book',text}],'Course','','')
+ assert.equal(course.sets.length,n)
+ for(let d of course.sets){assert.equal(subtopics(d).length,2);assert.equal(d.cards.length,2)}
 }
-assert.equal(maps.size,22)
-assert.equal(members().filter(d=>d.history.length===1).length,22)
-initTopics();assert.equal(members().length,22)
-const imported=splitSubject([{ref:'Book',text:Array.from({length:22},(_,i)=>'# Unit '+i+'\\nDefinition: Answer '+i).join('\\n')}],'Course','','')
-assert.equal(imported.sets.length,22)
-const partial=splitSubject([{ref:'Book',text:'Bayes\\nPrior: Class probability'}],'Course','','Bayes\\nTrees')
-assert.equal(partial.missing[0],'Trees')
-assert.equal(partial.sets.length,1)
-console.log('22 topic maps, 176 cards, topic-exclusive mock tests, separate scoring, migration and imports passed')
+const course=splitSubject([{ref:'Text',text:'Mechanics\\nForce: mass times acceleration\\nSpeed: distance per time\\nOptics\\nLens: focuses light'}],'Physics','','Mechanics\\nOptics\\nWaves')
+assert.equal(course.sets.length,2)
+assert.deepEqual([...course.missing].join(','),'Waves')
+state.sets.push(...course.sets)
+openTopic(state.sets.length-2,1)
+assert(topicMap().includes('Force'))
+assert(!topicMap().includes('Lens'))
+const rows=readPaper([{ref:'Quiz',text:'1. Which lens focuses light?\\nA. Convex\\nB. Concave\\n2. Define force.\\nAnswer key: 1-A'}],course.sets)
+assert.equal(rows.length,2)
+assert.equal(rows[0].topic,'Optics')
+assert.equal(keyValue(rows[0].answer,rows[0].options),'Convex')
+assert.equal(rows[1].answer,'')
+assert.equal(relatedQuestions(rows,course.sets).length,2)
+const quiz=readPaper([{ref:'Q',text:'Q1. Compute 2+2. A. 4 B. 6 Answer: A\\nQ2. What is gravity?\\nAnswer: Attraction'}],[])
+assert.equal(quiz.length,2)
+assert.equal(quiz[0].options.length,2)
+assert.equal(quiz[1].answer,'Attraction')
+console.log('Variable-sized courses, topic isolation, missing topics, assignment keys and matched practice passed')
 })()`,
   context,
 ).then(() =>

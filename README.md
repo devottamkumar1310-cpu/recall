@@ -20,8 +20,17 @@ Use Node.js 24. Run npm ci --omit=optional, npm test and npm run build. For gues
 
 The hosted deployment uses dist/server/index.js with a D1 binding named DB and the schema in drizzle/. Deploy only behind a trusted ChatGPT Sites identity gateway which strips and replaces identity headers and provides sign-in and sign-out routes. Never expose the worker directly with untrusted client identity headers. Configure the hosting manifest with your own project ID and d1 binding. GitHub pushes do not automatically publish to the hosted app.
 
-## Subject revision
+## Subjects, topics and subtopics
 
-Machine Learning includes an original 22-topic revision outline with eight cards per topic. The outline is a study aid, not an official syllabus. Each topic has a separate concept map, test pool, timer, results and review progress. Use the subject overview to find untested topics.
+Choose New subject and enter any course name. Add text-based files or paste notes. Review the inferred outline before saving. A single # starts a topic and ## starts a subtopic. Optional syllabus headings help identify missing sections. Review the suggestions, especially for unstructured text. Use the subtopic dropdown to focus cards, maps and tests. Previous sample decks remain accessible under saved examples.
 
-For your own subject, upload one file per topic or prefix each section with # and a space. Alternatively enter matching heading names one per line. Review parsed topics before saving. Missing listed headings are tracked as needing notes. Use Add topics to fill gaps. 
+## Assignments and quizzes
+
+Use Assignment or quiz in a subject. Import numbered questions and lettered choices with inline answers or a separate numbered answer key in the same document. For example:
+
+    1. What is the speed for 30 m in 10 s?
+    A. 3 m/s
+    B. 30 m/s
+    Answer: A
+
+Review extracted options, keys and topic matches before saving. Missing keys and written answers require self-marking. Original paper preserves order and choices. Matched practice ranks other cards from the subject by topic and word overlap. Draft similar questions uses the on-device model with examples from the paper. Review and approve drafts before using them. This feature does not train a model on uploads.

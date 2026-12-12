@@ -66,7 +66,8 @@ function save() {
     alert("Browser storage full. Changes are temporary. Try a smaller file.");
   }
 }
-function selectDeck(id, f = 0) {
+function selectDeck(id, f = 0, retain = false) {
+  if (!retain) scope = "";
   state.id = id;
   mode = 0;
   filter = f;
@@ -86,26 +87,31 @@ function render() {
       ? Math.round((Date.parse(deck.date) - Date.parse(day())) / 86400000)
       : null;
   if (!list) {
-    list = cards.filter((c) => [true, due(c), c.star, c.level === 0][filter]);
+    list = scoped().filter(
+      (c) => [true, due(c), c.star, c.level === 0][filter],
+    );
     index = filter ? 0 : Math.max(0, list.indexOf(cards[deck.pos || 0]));
   }
   card = list[index];
   if (card && !filter) deck.pos = cards.indexOf(card);
   save();
   $("aside").innerHTML =
-    `<div class="brand"><svg viewBox="0 0 40 40" fill="#ff693b"><rect x="3" y="8" height="27" width="21" rx="5" transform="rotate(-17 13 21)"/><rect x="14" y="4" height="30" width="23" rx="5" transform="rotate(10 25 19)" stroke="#f6f6f1" stroke-width="2.5"/><path d="M27 10l1.6 5 4.4 2-5 1.5-2.5 5-1-5-4.5-2 5-1.5Z" fill="white"/></svg>Recall</div>${btn("Study sets", "allSets()", "layers")}${btn("Bookmarks", "bookmarks()", "bookmark")}${btn("Exam planner", "plan()", "calendar-days")}${btn("Backups", "backup()", "cloud-download")}${subjectNav()}${btn("New study set", "upload()", "plus", "muted")}<br><button class="row person" onclick="accountView()"><span class="avatar">${ic(account ? "cloud" : "user-round")}</span><span><b>${account ? "My account" : "Sign in to sync"}</b><br><small id=syncLabel>${esc(syncLabel)}</small></span></button>`;
+    `<div class="brand"><svg viewBox="0 0 40 40" fill="#ff693b"><rect x="3" y="8" height="27" width="21" rx="5" transform="rotate(-17 13 21)"/><rect x="14" y="4" height="30" width="23" rx="5" transform="rotate(10 25 19)" stroke="#f6f6f1" stroke-width="2.5"/><path d="M27 10l1.6 5 4.4 2-5 1.5-2.5 5-1-5-4.5-2 5-1.5Z" fill="white"/></svg>Recall</div>${btn("My subjects", "goHome()", "layers")}${btn("Bookmarks", "bookmarks()", "bookmark")}${btn("Exam planner", "plan()", "calendar-days")}${btn("Backups", "backup()", "cloud-download")}${subjectNav()}${btn("Add material", "upload()", "plus", "muted")}<br><button class="row person" onclick="accountView()"><span class="avatar">${ic(account ? "cloud" : "user-round")}</span><span><b>${account ? "My account" : "Sign in to sync"}</b><br><small id=syncLabel>${esc(syncLabel)}</small></span></button>`;
   $("main").innerHTML =
-    `<header><div class="row">${icon("menu", "$('aside').classList.add('open')", "Menu", "mobile")}<span class="desktop muted">${mode === 4 ? "Subjects" : esc(deck.subject || "Study sets")}　 / </span><b class="truncate">${esc(mode === 4 ? deck.subject : deck.name)}</b></div><div class=row>${mode === 4 ? "" : btn("AI questions", "aiView()", "sparkles", "outline")}${btn("Upload notes", "upload()", "upload", "dark")}</div></header><section>${mode === 4 ? overview() : topicPicker() + `<div class="row between wrap"><h1>${esc(deck.name)}</h1><div class="row">${btn(days === null ? "Set exam date" : days < 0 ? "Exam passed" : days === 0 ? "Exam today" : days + " day" + (days === 1 ? "" : "s") + " to exam", "plan()", "calendar-days", "date")}${icon("ellipsis", "settings()", "Set options")}</div></div><nav>${["Flashcards", "Mind map", "Mock test", "Notes"].map((t, i) => btn(t, "mode=" + i + ";render()", ["layers", "workflow", "clipboard-check", "notebook-text"][i], mode === i ? "on" : "")).join("")}</nav>${mode === 0 ? study() : mode === 1 ? (deck.subject ? topicMap() : mapView()) : mode === 2 ? tests() : notes()}`}</section>`;
+    `<header><div class="row">${icon("menu", "$('aside').classList.add('open')", "Menu", "mobile")}<span class="desktop muted">${mode === 4 ? "Subjects" : esc(deck.subject || "Study sets")}　 / </span><b class="truncate">${esc(mode === 4 ? deck.subject : deck.name)}</b></div><div class=row>${mode === 4 ? "" : btn("AI questions", "aiView()", "sparkles", "outline")}${btn("Add material", "upload(!!deck.subject)", "upload", "dark")}</div></header><section>${mode === 5 ? "" : mode === 4 ? overview() : topicPicker() + branchPicker() + `<div class="row between wrap"><h1>${esc(deck.name)}</h1><div class="row">${btn(days === null ? "Set exam date" : days < 0 ? "Exam passed" : days === 0 ? "Exam today" : days + " day" + (days === 1 ? "" : "s") + " to exam", "plan()", "calendar-days", "date")}${icon("ellipsis", "settings()", "Set options")}</div></div><nav>${["Flashcards", "Mind map", "Mock test", "Notes"].map((t, i) => btn(t, "mode=" + i + ";render()", ["layers", "workflow", "clipboard-check", "notebook-text"][i], mode === i ? "on" : "")).join("")}</nav>${mode === 0 ? study() : mode === 1 ? (deck.subject ? topicMap() : mapView()) : mode === 2 ? tests() : notes()}`}</section>`;
+  if (mode === 5)
+    $("main").innerHTML =
+      `<header><div class=row>${icon("menu", "$('aside').classList.add('open')", "Menu", "mobile")}<b>Study workspace</b></div>${btn("Assignment or quiz", "upload(false,true)", "clipboard-check", "outline")}</header><section>${home()}</section>`;
   lucide.createIcons();
 }
 const art = `<svg class="art" viewBox="0 0 900 170" fill="none" stroke="#454683" stroke-width="1.35" stroke-linejoin="round"><circle cx="775" cy="104" r="45" fill="#ff9352" stroke="none"/><path d="M0 95Q24 86 48 102T115 121Q176 116 214 146L297 170H0M525 170L608 131L627 135L685 94L744 123L812 78L840 100L900 65V170" fill="#c5c8ff"/><path d="M600 170L671 130L699 137L763 90L786 110L836 48L900 107V170Z" fill="#abaaed"/><path d="M836 48L820 93L827 88L803 132L865 84L900 107L836 48M763 90L751 121L758 116L732 148L786 110Z" fill="#f7f6ff"/><path d="M836 48V10M836 11Q849 6 866 15L857 21L865 29Q847 21 836 26Z" fill="#ff6738"/><path d="M0 113Q81 103 160 149Q259 133 356 170H0M650 170Q746 143 822 148Q871 121 900 126V170" fill="#b4bbf4"/><path d="M90 118Q142 75 186 126T347 158M510 163Q600 160 658 126T757 75T832 48" stroke-dasharray="5 6"/><path d="M50 80q7 -3 11 4q1 -8 9 -9M79 65q6 -3 10 3q1 -6 7 -7M680 69q6 -2 10 4q2 -7 9 -7"/><g fill="#484c84">${[12, 31, 48, 106, 875, 890, 857].map((x, i) => `<path transform="translate(${x},${137 + (i % 3) * 7}) scale(${1 - (i % 3) * 0.18})" d="M0 10V-34L-6 -21H-3L-10 -10H-5L-13 2H13L5 -10H10L3 -21H6L0 -34"/>`).join("")}</g></svg>`;
 function study() {
   return (
-    `<div class="row between"><div class="row"><b>${list.length ? index + 1 : 0} <span class="muted">/ ${list.length} cards</span></b>${icon("shuffle", "shuffle()", "Shuffle")}</div><div class="row"><select aria-label="Filter cards" onchange="selectDeck(state.id,+this.value)">${["All cards", "Due today", "Bookmarked", "Missed"].map((s, i) => "<option " + (i === filter ? "selected" : "") + ' value="' + i + '">' + s + "</option>").join("")}</select>${icon("plus", "edit(true)", "Add card", "outline")}</div></div><div class="progress"><div style="width:${list.length ? ((index + 1) * 100) / list.length : 0}%"></div></div>` +
+    `<div class="row between"><div class="row"><b>${list.length ? index + 1 : 0} <span class="muted">/ ${list.length} cards</span></b>${icon("shuffle", "shuffle()", "Shuffle")}</div><div class="row"><select aria-label="Filter cards" onchange="selectDeck(state.id,+this.value,true)">${["All cards", "Due today", "Bookmarked", "Missed"].map((s, i) => "<option " + (i === filter ? "selected" : "") + ' value="' + i + '">' + s + "</option>").join("")}</select>${icon("plus", "edit(true)", "Add card", "outline")}</div></div><div class="progress"><div style="width:${list.length ? ((index + 1) * 100) / list.length : 0}%"></div></div>` +
     (!card
       ? '<div class="box">No cards in this view. Choose All cards or add a card.</div>'
       : `
-<div class="card ${back ? "answer" : ""}" onclick="flip()"><div class="tools row between" onclick="event.stopPropagation()"><span class="tag">${esc(card.topic)}</span><div>${icon("pencil", "edit()", "Edit card")}${icon("bookmark", "card.star=!card.star;render()", "Bookmark", card.star ? "saved" : "")}</div></div><div class="q" style="${(back ? card.a : card.q).length > 140 ? "font:500 19px/1.5 DM" : ""}">${esc(back ? card.a : card.q)}</div>${back ? "" : art}${btn(back ? "Show question" : "Flip card", "event.stopPropagation();flip()", "rotate-ccw", "flip")}</div>
+<div class="card ${back ? "answer" : ""}" onclick="flip()"><div class="tools row between" onclick="event.stopPropagation()"><span class="tag">${esc(card.topic)}</span><div>${icon("pencil", "edit()", "Edit card")}${icon("bookmark", "card.star=!card.star;render()", "Bookmark", card.star ? "saved" : "")}</div></div><div class="q" style="${(back ? card.a : card.q).length > 140 ? "font:500 19px/1.5 DM" : ""}">${esc(back ? card.a : card.q + (card.options?.length ? "\n" + card.options.map((o, i) => String.fromCharCode(65 + i) + ". " + o).join("\n") : ""))}</div>${back ? "" : art}${btn(back ? "Show question" : "Flip card", "event.stopPropagation();flip()", "rotate-ccw", "flip")}</div>
 <div class="row center controls">${btn("", "move(-1)", "chevron-left", "outline round", 'aria-label="Previous card" ' + (index ? "" : "disabled"))}${back ? btn("Again", "rate(0)", "", "", 'style="background:#ffded2"') + btn("Hard", "rate(1)", "", "", 'style="background:#ffedb0"') + btn("Got it", "rate(2)", "", "", 'style="background:#c9ebd5"') : btn("View source", "source()", "book-open", "muted")}${btn("", "move(1)", "chevron-right", "outline round", 'aria-label="Next card"')}</div><div class="center row muted">${back ? btn("View source", "source()", "book-open") : '<small class="desktop">Space to flip　 ·　 ← → to navigate　 ·　 B to bookmark</small>'}</div>`)
   );
 }
@@ -171,7 +177,8 @@ function source() {
 }
 function jump(i) {
   deck.pos = i;
-  go(state.id);
+  dlg.close();
+  selectDeck(state.id, 0, !!scope && deck.cards[i]?.topic === scope);
 }
 function mapView() {
   return (
@@ -188,7 +195,9 @@ function mapView() {
 }
 function notes() {
   return (
-    deck.pages || deck.cards.map((c) => ({ ref: c.topic, text: c.source }))
+    (deck.pages
+      ? deck.pages.filter((p) => !scope || !p.branch || p.branch === scope)
+      : null) || scoped().map((c) => ({ ref: c.topic, text: c.source }))
   )
     .map(
       (p) =>
@@ -214,7 +223,7 @@ function allSets() {
           (d.sample ? " · Sample" : "") +
           "</small></div>",
       )
-      .join("") + btn("New study set", "upload()", "plus", "dark"),
+      .join("") + btn("Add material", "upload()", "plus", "dark"),
   );
 }
 function bookmarks() {
@@ -300,7 +309,7 @@ function edit(add = false) {
   let c = add ? {} : card;
   modal(
     add ? "New card" : "Edit card",
-    `<form id=edit><label>Topic<input required id=t value="${esc(c.topic || "General")}"></label><label>Question<textarea required id=q>${esc(c.q || "")}</textarea></label><label>Answer<textarea required id=a>${esc(c.a || "")}</textarea></label><button class=dark>Save card</button>${!add && deck.cards.length > 1 ? '<button type=button onclick="removeCard()">Delete card</button>' : ""}</form>`,
+    `<form id=edit><label>Topic<input required id=t value="${esc(c.topic || scope || "General")}"></label><label>Question<textarea required id=q>${esc(c.q || "")}</textarea></label><label>Answer<textarea required id=a>${esc(c.a || "")}</textarea></label><button class=dark>Save card</button>${!add && deck.cards.length > 1 ? '<button type=button onclick="removeCard()">Delete card</button>' : ""}</form>`,
   );
   $("#edit").onsubmit = (e) => {
     e.preventDefault();
@@ -309,6 +318,7 @@ function edit(add = false) {
       q: $("#q").value,
       a: $("#a").value,
     });
+    if (!add && c.unkeyed && c.a !== noKey && c.a.trim()) c.unkeyed = false;
     if (add)
       deck.cards.push(Object.assign(c, { source: c.a, ref: "Manual card" }));
     jump(deck.cards.indexOf(c));
@@ -319,69 +329,6 @@ function removeCard() {
     deck.cards.splice(deck.cards.indexOf(card), 1);
     jump(0);
   }
-}
-function upload(addToSubject = false) {
-  modal(
-    "Upload notes",
-    `<form id=import><p>${account ? "Notes and progress sync to your private account." : "Notes and progress stay in this browser."}</p><label>Organize as<select id=organization onchange="document.getElementById('outlineFields').hidden=this.value==='one'"><option value=subject>Subject with separate topics</option><option value=one>One flashcard deck</option></select></label><div id=outlineFields><small>Use one file per topic, or put # Topic name above each section. For plain headings, list them below exactly as written in your notes.</small><label>Syllabus headings (optional)<textarea id=outline placeholder="Linear regression&#10;Decision trees&#10;Clustering"></textarea></label></div><label>Choose files<input type=file multiple id=file accept=".pdf,.pptx,.docx,.txt,.md"></label><small>Text PDFs, PPTX, DOCX, TXT or Markdown. Scans need OCR first.</small><label>Or paste notes<textarea id=paste placeholder="Precision: The fraction of positive predictions that are correct."></textarea></label><label>Subject or deck name<input id=title value="${addToSubject ? esc(deck.subject) : ""}" placeholder="e.g. Probability" maxlength=70></label><label>Exam date (optional)<input id=exam type=date></label><p id=status role=status></p><button id=make class=dark>Continue</button></form>`,
-  );
-  $("#file").onchange = () => {
-    if (!$("#title").value)
-      $("#title").value =
-        $("#file").files[0]?.name.replace(/\.[^.]+$/, "") || "";
-  };
-  $("#import").onsubmit = async (e) => {
-    e.preventDefault();
-    let form = e.target,
-      msg = $("#status"),
-      make = $("#make"),
-      pages = [],
-      files = [...$("#file").files],
-      paste = $("#paste").value.trim(),
-      name = $("#title").value.trim() || "My notes",
-      date = $("#exam").value;
-    make.disabled = true;
-    try {
-      for (let f of files) {
-        msg.textContent = "Reading " + f.name;
-        pages.push(...(await extract(f)));
-      }
-      if (paste) pages.push({ ref: "Pasted notes", text: paste });
-      if (!form.isConnected || !dlg.open) return;
-      if ($("#organization").value === "subject")
-        return previewTopics(
-          pages,
-          name,
-          date || state.sets.find((x) => x.subject === name)?.date || "",
-          $("#outline").value,
-        );
-      let cards = generate(pages);
-      if (!cards.length)
-        throw Error(
-          "No readable statements found. Paste text or use Term: definition on separate lines.",
-        );
-      let d = { name, date, pages, cards };
-      if (
-        JSON.stringify({ ...state, sets: [...state.sets, d] }).length > 2450000
-      )
-        throw Error(
-          "Too much text for browser storage. Try a shorter chapter.",
-        );
-      state.sets.push(d);
-      go(state.sets.length - 1);
-      let skipped = pages.filter((p) => !p.text.trim()).length;
-      if (skipped)
-        modal(
-          "Import summary",
-          "<p>" +
-            skipped +
-            " pages or slides contained no readable text. Check Notes for missing content.</p>",
-        );
-    } catch (err) {
-      msg.textContent = err.message;
-      make.disabled = false;
-    }
-  };
 }
 async function extract(f) {
   let ref = f.name,
